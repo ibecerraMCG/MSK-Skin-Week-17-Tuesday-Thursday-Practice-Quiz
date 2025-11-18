@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 17 Tuesday & Thursday Practice Quiz</title>
+    <style>
+        /* --- Color Variables --- */
+        :root {
+            /* Default: Dark Theme */
+            --bg-color: #2d343e;
+            /* Dark background */
+            --container-bg: #3c424f;
+            /* Slightly lighter container */
+            --text-color: #e8e6e3;
+            /* Light text */
+            --question-text-color: #8ab4f8;
+            /* Light blue for questions */
+            --lo-text-color: #b0c4de;
+            /* Lighter blue for learning objective */
+            --border-color: #555;
+            /* Darker borders */
+            --separator-color: #4a4f5a;
+            --label-bg: #454c5a;
+            --label-border: #6c757d;
+            --label-hover-bg: #525966;
+            --label-hover-border: #7a828a;
+            --button-bg: #8ab4f8;
+            --button-text: #202124;
+            --button-hover-bg: #a3c5f9;
+            --button-disabled-bg: #5f6368;
+            --feedback-correct-bg: #344e41;
+            --feedback-correct-text: #c7f9cc;
+            --feedback-correct-border: #52b788;
+            --feedback-incorrect-bg: #5e2129;
+            --feedback-incorrect-text: #f8d7da;
+            --feedback-incorrect-border: #a4133c;
+            --feedback-rationale-text: #adb5bd;
+            /* Lighter gray for rationale */
+            --feedback-source-text: #c7d3e0;
+            --feedback-separator: #6c757d;
+            --radio-accent: #8ab4f8;
+        }
+
+        .light-theme {
+            --bg-color: #eef2f7;
+            --container-bg: #ffffff;
+            --text-color: #343a40;
+            --question-text-color: #0056b3;
+            --lo-text-color: #5a6e8a;
+            --border-color: #dee2e6;
+            --separator-color: #e9ecef;
+            --label-bg: #f8f9fa;
+            --label-border: #ced4da;
+            --label-hover-bg: #e2e6ea;
+            --label-hover-border: #adb5bd;
+            --button-bg: #007bff;
+            --button-text: white;
+            --button-hover-bg: #0056b3;
+            --button-disabled-bg: #6c757d;
+            --feedback-correct-bg: #d1e7dd;
+            --feedback-correct-text: #0f5132;
+            --feedback-correct-border: #badbcc;
+            --feedback-incorrect-bg: #f8d7da;
+            --feedback-incorrect-text: #842029;
+            --feedback-incorrect-border: #f5c2c7;
+            --feedback-rationale-text: #495057;
+            --feedback-source-text: #343a40;
+            --feedback-separator: #ccc;
+            --radio-accent: #007bff;
+        }
+
+        /* --- General Styles --- */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+            line-height: 1.7;
+            margin: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding-bottom: 40px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        #theme-toggle-button {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            padding: 8px 12px;
+            background-color: var(--button-bg);
+            color: var(--button-text);
+            border: 1px solid var(--label-border);
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            z-index: 1000;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        #theme-toggle-button:hover {
+            opacity: 0.8;
+        }
+
+        #quiz-container {
+            max-width: 900px;
+            margin: 80px auto 30px auto;
+            background: var(--container-bg);
+            padding: 25px 35px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .question-block {
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--separator-color);
+            transition: border-color 0.3s;
+        }
+
+        .question-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 5px;
+        }
+
+        .learning-objective {
+            font-size: 0.85em;
+            font-style: italic;
+            color: var(--lo-text-color);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--separator-color);
+        }
+
+        .question-text {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 18px;
+            color: var(--question-text-color);
+            transition: color 0.3s;
+        }
+
+        .options label {
+            display: block;
+            margin-bottom: 12px;
+            cursor: pointer;
+            padding: 10px 15px;
+            border-radius: 6px;
+            border: 1px solid var(--label-border);
+            background-color: var(--label-bg);
+            transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+        }
+
+        .options label:hover {
+            background-color: var(--label-hover-bg);
+            border-color: var(--label-hover-border);
+        }
+
+        .options input[type="radio"]:checked+span {
+            font-weight: bold;
+            color: var(--question-text-color);
+        }
+
+        .options input[type="radio"] {
+            margin-right: 12px;
+            accent-color: var(--radio-accent);
+        }
+
+        .button-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .check-button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: background-color 0.2s, color 0.2s, opacity 0.2s;
+            background-color: var(--button-bg);
+            color: var(--button-text);
+        }
+
+        .check-button:hover {
+            opacity: 0.85;
+        }
+
+        .check-button:disabled {
+            background-color: var(--button-disabled-bg);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 0.95em;
+            display: none;
+            border: 1px solid transparent;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        .feedback.correct {
+            background-color: var(--feedback-correct-bg);
+            color: var(--feedback-correct-text);
+            border-color: var(--feedback-correct-border);
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background-color: var(--feedback-incorrect-bg);
+            color: var(--feedback-incorrect-text);
+            border-color: var(--feedback-incorrect-border);
+            display: block;
+        }
+
+        .feedback-status {
+            font-weight: bold;
+            font-size: 1.1em;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .feedback-rationale {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--feedback-separator);
+            font-size: 0.9em;
+            color: var(--feedback-rationale-text);
+            transition: color 0.3s, border-color 0.3s;
+        }
+
+        .feedback-source {
+            margin-top: 10px;
+            font-size: 0.85em;
+            font-style: italic;
+            color: var(--feedback-source-text);
+            background-color: rgba(0, 0, 0, 0.1);
+            padding: 8px;
+            border-radius: 4px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--question-text-color);
+            margin-top: 30px;
+            margin-bottom: 30px;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <button id="theme-toggle-button">Toggle Theme</button>
+    <h1>Week 17 Tuesday & Thursday Practice Quiz</h1>
+    <div id="quiz-container">
+        <!-- Questions will be loaded here by JavaScript -->
+    </div>
+    <script>
+        const quizData = [
+            // Leg and Foot
+            {
+                learningObjective: "LO 1 (Leg and Foot): Explain the general organization of the compartments of the leg, associated musculature and actions, and innervation and blood supply. Describe the role crural fascia plays in the organization and what clinical implications are associated with it, such as compartment syndrome.",
+                question: "A 25-year-old construction worker has his leg crushed by a heavy beam. In the emergency department, he complains of extreme pain in his leg that is out of proportion to the physical findings. The leg is tense, swollen, and he has paresthesia in the first dorsal web space. The condition is caused by swelling within a space confined by dense, inelastic fascia. What is this condition called?",
+                options: { A: "Deep vein thrombosis", B: "Stress fracture", C: "Compartment syndrome", D: "Cellulitis" },
+                correctAnswer: "C",
+                rationale: "Compartment syndrome occurs when increased pressure within a confined fascial space (like the compartments of the leg) compromises circulation and threatens tissue viability. It is characterized by severe pain, swelling, and neurological deficits. The crural fascia creates these tight compartments.",
+                source: "\"Clinical Note: Compartment syndrome occurs when increased pressure in a confined anatomical space adversely affects the circulation and threatens the function & viability of tissue within or distal to the space.\" (Leg and Foot_Handout, Page 5)"
+            },
+            {
+                learningObjective: "LO 1 (Leg and Foot): Explain the general organization of the compartments of the leg, associated musculature and actions, and innervation and blood supply. Describe the role crural fascia plays in the organization and what clinical implications are associated with it, such as compartment syndrome.",
+                question: "A patient presents with an inability to evert their foot. Physical examination reveals weakness of the fibularis longus and brevis muscles. These muscles and their nerve supply are located in which compartment of the leg?",
+                options: { A: "Anterior compartment", B: "Lateral compartment", C: "Superficial posterior compartment", D: "Deep posterior compartment" },
+                correctAnswer: "B",
+                rationale: "The lateral compartment of the leg contains the fibularis (peroneus) longus and brevis muscles. The primary function of this compartment is eversion of the foot, and it is innervated by the superficial fibular nerve.",
+                source: "\"Lateral Compartment of the Leg 1. Primarily responsible for eversion of the foot 2. Common innervation: Superficial Fibular Nerve\" (Leg and Foot_Handout, Page 6)"
+            },
+            {
+                learningObjective: "LO 1 (Leg and Foot): Explain the general organization of the compartments of the leg, associated musculature and actions, and innervation and blood supply. Describe the role crural fascia plays in the organization and what clinical implications are associated with it, such as compartment syndrome.",
+                question: "A patient is diagnosed with anterior compartment syndrome of the leg. This condition involves compression of the muscles, nerve, and artery within this compartment. Which of the following is the primary function of the muscles in the anterior compartment?",
+                options: { A: "Plantarflexion and inversion", B: "Dorsiflexion and inversion", C: "Plantarflexion and eversion", D: "Eversion only" },
+                correctAnswer: "B",
+                rationale: "The anterior compartment of the leg contains four muscles (Tibialis Anterior, Extensor Digitorum Longus, Extensor Hallucis Longus, Fibularis Tertius) which are primarily responsible for dorsiflexion of the ankle. The tibialis anterior also contributes significantly to foot inversion.",
+                source: "\"Anterior Compartment of the Leg 1. Primarily responsible for dorsiflexion of the foot\" and the muscle table shows Tibialis Anterior also \"inverts foot\". (Leg and Foot_Handout, Page 5 & 6)"
+            },
+            {
+                learningObjective: "LO 2 (Leg and Foot): Identify the bony landmarks, surface projections, palpation points, and features of the tibia, fibula, and bones of the foot that are important for normal musculoskeletal function.",
+                question: "During a physical examination of the knee, a clinician palpates the prominent bony landmark on the anterior aspect of the proximal tibia where the patellar ligament inserts. What is this landmark called?",
+                options: { A: "Medial condyle", B: "Intercondylar eminence", C: "Tibial tuberosity", D: "Head of the fibula" },
+                correctAnswer: "C",
+                rationale: "The tibial tuberosity is the large, oblong elevation on the anterior aspect of the proximal tibia, just distal to the condyles. It serves as the distal attachment point for the patellar ligament.",
+                source: "\"Tibial tuberosity – anterior protrusion that is the insertion site of the patellar ligament\" (Leg and Foot_Handout, Page 2)"
+            },
+            {
+                learningObjective: "LO 2 (Leg and Foot): Identify the bony landmarks, surface projections, palpation points, and features of the tibia, fibula, and bones of the foot that are important for normal musculoskeletal function.",
+                question: "A patient sustains an injury to the lateral aspect of their leg just below the knee. They subsequently develop foot drop. The nerve most likely injured wraps around which bony landmark, making it vulnerable to trauma in this location?",
+                options: { A: "Lateral malleolus of the fibula", B: "Neck of the fibula", C: "Lateral condyle of the tibia", D: "Head of the tibia" },
+                correctAnswer: "B",
+                rationale: "The common fibular nerve is very superficial as it courses laterally around the neck of the fibula. It is highly susceptible to compression or direct trauma at this location, which can lead to paralysis of the muscles in the anterior and lateral compartments of the leg, resulting in foot drop.",
+                source: "\"Neck – narrowed region inferior to head; the common fibular nerve wraps around the neck\" (Leg and Foot_Handout, Page 2)"
+            },
+            {
+                learningObjective: "LO 2 (Leg and Foot): Identify the bony landmarks, surface projections, palpation points, and features of the tibia, fibula, and bones of the foot that are important for normal musculoskeletal function.",
+                question: "A patient presents with a painful flat foot (pes planus). The physician notes that the head of the talus has dropped inferiorly. Which bony prominence on the calcaneus normally acts as a shelf-like support for the head of the talus?",
+                options: { A: "Calcaneal tuberosity", B: "Sustentaculum tali", C: "Trochlea", D: "Cuboid articulation" },
+                correctAnswer: "B",
+                rationale: "The sustentaculum tali is a medial projection from the superior surface of the calcaneus that provides a shelf on which the head of the talus rests, contributing to the formation of the medial longitudinal arch.",
+                source: "\"Sustentaculum tali – a medial shelf-like projection that supports the head of the talus\" (Leg and Foot_Handout, Page 3)"
+            },
+            {
+                learningObjective: "LO 3 (Leg and Foot): Describe the motor and sensory losses as well as the clinical deficits that result from lesions of the tibial nerve, common fibular nerve and superficial and deep fibular nerves.",
+                question: "A 45-year-old man sustains a deep laceration to the popliteal fossa. On examination, he is unable to plantarflex his ankle or flex his toes, and he has sensory loss on the sole of his foot. Which nerve has most likely been severed?",
+                options: { A: "Common fibular nerve", B: "Tibial nerve", C: "Sural nerve", D: "Saphenous nerve" },
+                correctAnswer: "B",
+                rationale: "The tibial nerve innervates all muscles in the posterior compartment of the leg (responsible for plantarflexion and toe flexion) and the intrinsic muscles of the sole of the foot. It also provides sensory innervation to the sole. A complete lesion results in the inability to perform these actions and sensory loss in this distribution.",
+                source: "\"Clinical Note: Tibial nerve injuries... Severing the tibial nerve leads to paralysis of the flexor muscles in the leg and intrinsic muscles in the sole of the foot. Patients with tibial nerve injury are unable to plantar flex their ankle or flex their toes. Loss of sensation also occurs on the sole of the foot.\" (Leg and Foot_Handout, Page 11)"
+            },
+            {
+                learningObjective: "LO 3 (Leg and Foot): Describe the motor and sensory losses as well as the clinical deficits that result from lesions of the tibial nerve, common fibular nerve and superficial and deep fibular nerves.",
+                question: "A patient with a poorly fitted leg cast develops pain and numbness over the dorsum of the foot and weakness in foot eversion. However, dorsiflexion and sensation in the first dorsal web space are intact. This presentation suggests compression of which nerve?",
+                options: { A: "Deep fibular nerve", B: "Superficial fibular nerve", C: "Common fibular nerve", D: "Tibial nerve" },
+                correctAnswer: "B",
+                rationale: "The superficial fibular nerve innervates the lateral compartment muscles (fibularis longus and brevis), which are responsible for foot eversion. It also provides sensation to the majority of the dorsum of the foot. An isolated injury would spare the deep fibular nerve (which handles dorsiflexion and sensation in the first web space).",
+                source: "\"Superficial Fibular Nerve: innervates fibularis longus & fibularis brevis in the lateral compartment of the leg; pierces the crural fascia to become subcutaneous\" (Leg and Foot_Handout, Page 11)"
+            },
+            {
+                learningObjective: "LO 3 (Leg and Foot): Describe the motor and sensory losses as well as the clinical deficits that result from lesions of the tibial nerve, common fibular nerve and superficial and deep fibular nerves.",
+                question: "A patient presents with \"foot drop,\" an inability to dorsiflex the ankle, causing the toes to drag during the swing phase of gait. The patient compensates with a high-stepping gait. Sensation is also lost in the web space between the first and second toes. This clinical picture is most consistent with a lesion of which nerve?",
+                options: { A: "Superficial fibular nerve", B: "Tibial nerve", C: "Deep fibular nerve", D: "Sural nerve" },
+                correctAnswer: "C",
+                rationale: "The deep fibular nerve innervates the anterior compartment of the leg, which is responsible for dorsiflexion of the ankle and extension of the toes. Injury to this nerve results in foot drop. It also provides a small, specific area of cutaneous sensation to the web space between the first and second toes.",
+                source: "\"Deep Fibular Nerve: innervates tibialis anterior, extensor digitorum longus, extensor hallucis longus, and fibularis tertius in the anterior compartment... supplies cutaneous innervation to the space between the 1st & 2nd toes.\" (Leg and Foot_Handout, Page 11)"
+            },
+            {
+                learningObjective: "LO 4 (Leg and Foot): Describe the arterial supply and venous drainage of the leg and foot. Describe the clinical significance of the posterior tibial artery and dorsalis pedis artery, including how to take a posterior tibial pulse and pedal pulse.",
+                question: "A 65-year-old man with diabetes is being evaluated for peripheral arterial disease. The clinician attempts to palpate the dorsalis pedis pulse to assess arterial flow to the foot. This pulse can be found on the dorsum of the foot, lateral to which tendon?",
+                options: { A: "Extensor digitorum longus tendon", B: "Extensor hallucis longus tendon", C: "Tibialis anterior tendon", D: "Fibularis tertius tendon" },
+                correctAnswer: "B",
+                rationale: "The dorsalis pedis artery is the continuation of the anterior tibial artery onto the dorsum of the foot. Its pulse is a key clinical indicator of peripheral circulation and can be palpated just lateral to the prominent tendon of the extensor hallucis longus.",
+                source: "\"Anterior Tibial Pulse. Pulse can be felt lateral to the extensor hallicus longus\" (Note: The slide title is \"Anterior Tibial Pulse\" but describes palpating the dorsalis pedis pulse, which is its continuation). (Leg and Foot, Slide 59)"
+            },
+            {
+                learningObjective: "LO 4 (Leg and Foot): Describe the arterial supply and venous drainage of the leg and foot. Describe the clinical significance of the posterior tibial artery and dorsalis pedis artery, including how to take a posterior tibial pulse and pedal pulse.",
+                question: "A patient in the emergency department has a suspected lower leg vascular injury. The physician needs to assess circulation to the posterior compartment and sole of the foot. To do this, they palpate the posterior tibial pulse. Where is the correct location to palpate this pulse?",
+                options: { A: "Anterior to the medial malleolus", B: "Posterior to the lateral malleolus", C: "In the popliteal fossa", D: "Posterior to the medial malleolus, in the tarsal tunnel" },
+                correctAnswer: "D",
+                rationale: "The posterior tibial artery passes from the posterior leg into the foot by traversing the tarsal tunnel, which is located posterior to the medial malleolus. The pulse can be palpated in this location, between the medial malleolus and the calcaneal tendon.",
+                source: "\"Clinical Note: The posterior tibial pulse can usually be palpated between the posterior surface of the medial malleolus and the medial border of the calcaneal tendon. Since the posterior tibial artery passes deep to the flexor retinaculum...\" (Leg and Foot_Handout, Page 10)"
+            },
+            {
+                learningObjective: "LO 4 (Leg and Foot): Describe the arterial supply and venous drainage of the leg and foot. Describe the clinical significance of the posterior tibial artery and dorsalis pedis artery, including how to take a posterior tibial pulse and pedal pulse.",
+                question: "A 70-year-old man presents with cramping pain in his calf muscles that occurs after walking two blocks and is relieved by rest. This symptom is known as intermittent claudication and is a hallmark of peripheral arterial disease. The absence of which pulse is a significant sign of this disease in older adults?",
+                options: { A: "Popliteal pulse", B: "Posterior tibial pulse", C: "Femoral pulse", D: "Anterior tibial pulse" },
+                correctAnswer: "B",
+                rationale: "Palpation of distal pulses is essential for diagnosing peripheral arterial disease. While pulses can be variable, the absence of posterior tibial pulses in individuals over 60 is a strong indicator of occlusive arterial disease, which causes the ischemic pain of intermittent claudication.",
+                source: "\"Absence of posterior tibial pulses in people older than 60 years of age is a sign of the disease. Intermittent claudication, characterized by leg pain & cramps, develops during walking, and disappears after rest.\" (Leg and Foot_Handout, Page 10)"
+            },
+            {
+                learningObjective: "LO 5 (Leg and Foot): Explain the difference between superficial and deep veins of the leg and the clinical significance of deep vein thromboses.",
+                question: "A 60-year-old woman presents with a swollen, red, and warm right leg one week after a long international flight. An ultrasound confirms the presence of a blood clot in the popliteal vein. This condition is known as deep vein thrombosis (DVT). What is the most life-threatening complication of DVT?",
+                options: { A: "Varicose veins", B: "Chronic venous insufficiency", C: "Pulmonary embolism", D: "Cellulitis" },
+                correctAnswer: "C",
+                rationale: "In DVT, a thrombus (clot) forms in a deep vein. The major risk is that a piece of the thrombus can break off (embolize), travel through the venous system to the heart, and lodge in the pulmonary arteries, causing a potentially fatal pulmonary embolism.",
+                source: "\"Can result in a pulmonary embolism. Red flag: Shortness of breath\" (Leg and Foot, Slide 35)"
+            },
+            {
+                learningObjective: "LO 5 (Leg and Foot): Explain the difference between superficial and deep veins of the leg and the clinical significance of deep vein thromboses.",
+                question: "A patient is undergoing a procedure where a vein is harvested for a coronary artery bypass graft. The surgeon chooses to harvest the great saphenous vein. This vein is part of which venous system of the lower limb?",
+                options: { A: "Deep system", B: "Superficial system", C: "Perforating system", D: "Intramuscular system" },
+                correctAnswer: "B",
+                rationale: "The lower limb has two main venous systems: deep and superficial. The deep veins accompany the major arteries deep to the crural fascia. The superficial veins, including the great and small saphenous veins, are located in the subcutaneous tissue superficial to the deep fascia.",
+                source: "\"The lower limb has superficial and deep veins, the superficial veins are in the subcutaneous tissue, while the deep veins are deep to the deep fascia...\" (Leg and Foot_Handout, Page 17)"
+            },
+            {
+                learningObjective: "LO 5 (Leg and Foot): Explain the difference between superficial and deep veins of the leg and the clinical significance of deep vein thromboses.",
+                question: "A patient with varicose veins is found to have incompetent valves in the perforating veins of the leg. What is the normal function of the valves in these perforating veins?",
+                options: { A: "To allow blood to flow from deep veins to superficial veins", B: "To allow blood to flow from superficial veins to deep veins", C: "To prevent blood from flowing from the femoral vein to the popliteal vein", D: "To shunt blood from arteries to veins" },
+                correctAnswer: "B",
+                rationale: "Perforating veins connect the superficial venous system to the deep venous system. They contain one-way valves that are crucial for the musculovenous pump, ensuring that blood flows only from the superficial system into the deep system for return to the heart, and not the other way around.",
+                source: "\"Perforating veins – penetrate the deep fascia to connect the superficial veins to the deep veins; contain valves that allow blood to flow only from the superficial veins to the deep veins.\" (Leg and Foot_Handout, Page 17)"
+            },
+            {
+                learningObjective: "LO 6 (Leg and Foot): Describe the anatomical features of the tarsal tunnel, the structures associated with it, and its clinical significance.",
+                question: "A 45-year-old runner presents with burning pain and numbness on the sole of her foot. The pain radiates from the medial malleolus and is worse after running. The physician suspects tarsal tunnel syndrome. This condition involves compression of the tibial nerve and other structures that pass deep to which fascial structure?",
+                options: { A: "Extensor retinaculum", B: "Flexor retinaculum", C: "Plantar aponeurosis", D: "Crural fascia" },
+                correctAnswer: "B",
+                rationale: "The tarsal tunnel is the space located on the posteromedial aspect of the ankle, deep to the flexor retinaculum. It contains the tendons of the deep posterior compartment muscles, the posterior tibial artery, and the tibial nerve. Compression of these structures, particularly the nerve, leads to tarsal tunnel syndrome.",
+                source: "\"Posterior to medial malleolus under the flexor retinaculum\" (Leg and Foot, Slide 42)"
+            },
+            {
+                learningObjective: "LO 6 (Leg and Foot): Describe the anatomical features of the tarsal tunnel, the structures associated with it, and its clinical significance.",
+                question: "A medical student is learning the order of the structures that pass through the tarsal tunnel from anterior to posterior. Using the mnemonic \"Tom, Dick, And Nervous Harry,\" which structure corresponds to \"Tom\"?",
+                options: { A: "Tibial nerve", B: "Tibialis posterior tendon", C: "Posterior tibial artery", D: "Flexor digitorum longus tendon" },
+                correctAnswer: "B",
+                rationale: "The mnemonic \"Tom, Dick, And Nervous Harry\" helps remember the order of structures in the tarsal tunnel from anterior to posterior: Tibialis posterior tendon, flexor Digitorum longus tendon, posterior tibial Artery, tibial Nerve, and flexor Hallucis longus tendon.",
+                source: "\"Contents: (Anterior to Posterior) a. Tibialis posterior tendon b. Flexor digitorum longus tendon c. Posterior tibial artery d. Tibial nerve e. Flexor hallucis longus tendon\" (Leg and Foot_Handout, Page 9)"
+            },
+            {
+                learningObjective: "LO 6 (Leg and Foot): Describe the anatomical features of the tarsal tunnel, the structures associated with it, and its clinical significance.",
+                question: "A patient diagnosed with tarsal tunnel syndrome experiences sensory deficits. Compression of the tibial nerve in the tarsal tunnel would cause pain, numbness, and tingling in which location?",
+                options: { A: "Dorsum of the foot", B: "Lateral aspect of the foot", C: "Sole of the foot", D: "Anterior aspect of the leg" },
+                correctAnswer: "C",
+                rationale: "The tibial nerve passes through the tarsal tunnel before dividing into the medial and lateral plantar nerves, which provide motor and sensory innervation to the sole of the foot. Compression in the tunnel affects these branches, causing symptoms on the plantar surface.",
+                source: "\"Clinical Note: Tarsal tunnel syndrome... The most common symptom is heel pain (from the medial malleolus to the calcaneus) caused by compression of the tibial nerve by the flexor retinaculum.\" (Leg and Foot_Handout, Page 9)"
+            },
+            {
+                learningObjective: "LO 7 (Leg and Foot): Describe the fascia, intrinsic muscles, major ligaments, and neurovasculature of the foot.",
+                question: "A patient presents with sharp heel pain that is worst with the first few steps in the morning. The pain is localized to the plantar aspect of the heel and medial foot. This condition is caused by straining and inflammation of the thick, central fascia that supports the longitudinal arch of the foot. What is this condition called?",
+                options: { A: "Tarsal tunnel syndrome", B: "Achilles tendinitis", C: "Plantar fasciitis", D: "Morton's neuroma" },
+                correctAnswer: "C",
+                rationale: "Plantar fasciitis is an overuse injury involving inflammation of the plantar aponeurosis (fascia) at its origin on the calcaneus. It is a very common cause of heel pain, classically described as being most severe upon waking.",
+                source: "\"Plantar fasciitis. Straining and inflammation of plantar aponeurosis. Presentation: pain on plantar aspect of heel and medial foot that gets better during the day (early stages of disease)\" (Leg and Foot, Slide 45)"
+            },
+            {
+                learningObjective: "LO 7 (Leg and Foot): Describe the fascia, intrinsic muscles, major ligaments, and neurovasculature of the foot.",
+                question: "A patient has a lesion of the medial plantar nerve. Which of the following intrinsic foot muscles would be paralyzed as a result?",
+                options: { A: "Abductor digiti minimi", B: "Adductor hallucis", C: "Abductor hallucis", D: "Quadratus plantae" },
+                correctAnswer: "C",
+                rationale: "The medial plantar nerve innervates four intrinsic muscles in the sole of the foot: the abductor hallucis, the flexor digitorum brevis, the flexor hallucis brevis, and the first lumbrical. The lateral plantar nerve innervates the remaining intrinsic muscles.",
+                source: "\"Medial plantar nerve. Abductor hallucis, flexor digitorum brevis, 1st lumbrical\" (Leg and Foot, Slide 61)"
+            },
+            {
+                learningObjective: "LO 7 (Leg and Foot): Describe the fascia, intrinsic muscles, major ligaments, and neurovasculature of the foot.",
+                question: "A patient is being tested for intrinsic muscle function of the foot. The physician asks the patient to abduct their second, third, and fourth toes (spread them apart). This action, remembered by the mnemonic \"DAB\" (Dorsal interossei ABduct), is performed by which group of muscles?",
+                options: { A: "Lumbricals", B: "Plantar interossei", C: "Dorsal interossei", D: "Quadratus plantae" },
+                correctAnswer: "C",
+                rationale: "The dorsal interossei are the muscles responsible for abducting digits 2-4 away from the foot's axial line. The plantar interossei are responsible for adduction (\"PAD\" - Plantar ADduct).",
+                source: "\"Dorsal interossei. Function 1. Abduct digits 2-4 (DAB)\" (Leg and Foot, Slide 54)"
+            },
+            {
+                learningObjective: "LO 8 (Leg and Foot): Discuss the clinical presentation and anatomical basis for significant leg and foot problems including: tarsal tunnel syndrome, deep vein thrombosis (DVT), plantar fasciitis, and tibial nerve injury, and foot drop. Be able to identify where a lesion of the sciatic or subsequent branches is located based on a patient’s clinical presentation.",
+                question: "A 55-year-old long-haul truck driver presents with a 2-day history of a swollen, red, and painful left leg. He notes the symptoms began after a long trip. His physician is concerned about a deep vein thrombosis (DVT). The primary cause of DVT in this patient is most likely which of the following?",
+                options: { A: "Venous stasis", B: "Arterial occlusion", C: "Nerve compression", D: "Lymphedema" },
+                correctAnswer: "A",
+                rationale: "Venous stasis, or the slowed movement of blood through veins, is a major cause of DVT. Prolonged sitting, such as during a long drive or flight, impairs the musculovenous pump and allows blood to pool, increasing the risk of thrombus formation.",
+                source: "\"Sitting still for long periods... Venous stasis: slowed movement of blood through veins. Major cause of DVT\" (Leg and Foot, Slide 35)"
+            },
+            {
+                learningObjective: "LO 8 (Leg and Foot): Discuss the clinical presentation and anatomical basis for significant leg and foot problems including: tarsal tunnel syndrome, deep vein thrombosis (DVT), plantar fasciitis, and tibial nerve injury, and foot drop. Be able to identify where a lesion of the sciatic or subsequent branches is located based on a patient’s clinical presentation.",
+                question: "A patient is unable to dorsiflex or evert their foot. They have sensory loss over the anterolateral aspect of the leg and the entire dorsum of the foot. However, they can still plantarflex and invert their foot, and sensation on the sole of the foot is normal. This clinical presentation points to a lesion of which nerve?",
+                options: { A: "Tibial nerve", B: "Sciatic nerve", C: "Common fibular nerve", D: "Femoral nerve" },
+                correctAnswer: "C",
+                rationale: "A lesion of the common fibular nerve, typically at the neck of the fibula, affects both of its branches (superficial and deep). This results in paralysis of both the anterior (dorsiflexion) and lateral (eversion) compartments of the leg, causing \"foot drop\" and the associated sensory loss. The functions of the posterior compartment (plantarflexion/inversion) and sensation on the sole, supplied by the tibial nerve, are spared.",
+                source: "\"Clinical Note: The common fibular nerve is especially susceptible to injury... cutaneous innervation to the dorsum of the foot along with innervation of all of the muscles of the anterior and lateral compartments is lost; thus, dorsiflexion of the foot will not be possible, and the patient will experience foot drop.\" (Leg and Foot_Handout, Page 11)"
+            },
+            {
+                learningObjective: "LO 8 (Leg and Foot): Discuss the clinical presentation and anatomical basis for significant leg and foot problems including: tarsal tunnel syndrome, deep vein thrombosis (DVT), plantar fasciitis, and tibial nerve injury, and foot drop. Be able to identify where a lesion of the sciatic or subsequent branches is located based on a patient’s clinical presentation.",
+                question: "A patient presents with heel pain that worsens with movement. The pain is localized between the medial malleolus and the calcaneus. The physician suspects compression of the tibial nerve within the tarsal tunnel. What is the most common cause of this compression?",
+                options: { A: "Fracture of the talus", B: "Rupture of the plantar fascia", C: "Edema of the synovial sheaths of the muscle tendons", D: "Aneurysm of the posterior tibial artery" },
+                correctAnswer: "C",
+                rationale: "Tarsal tunnel syndrome is caused by compression of the tibial nerve within the confined space of the tarsal tunnel. A common cause for this is swelling (edema) of the synovial sheaths surrounding the long flexor tendons that also pass through the tunnel, which reduces the available space and compresses the nerve.",
+                source: "\"Tarsal Tunnel Syndrome. Tibial nerve compression or entrapment in the tarsal tunnel. Causes: Edema (swelling) of the synovial sheaths of muscle tendons\" (Leg and Foot, Slide 43)"
+            },
+            {
+                learningObjective: "LO 9 (Leg and Foot): Identify anatomical structures associated with the anterior & lateral leg and dorsum of the foot on X-Rays, MRI, and CT scans.",
+                question: "A patient's ankle radiograph shows a clear view of the articulation between the tibia, fibula, and talus. The bony prominence that forms the lateral wall of the ankle mortise is visible. What is this structure?",
+                options: { A: "Medial malleolus", B: "Lateral malleolus", C: "Sustentaculum tali", D: "Tibial plateau" },
+                correctAnswer: "B",
+                rationale: "The lateral malleolus is the distal end of the fibula. It forms the lateral aspect of the ankle joint, articulating with the talus and forming the outer wall of the ankle mortise. It is clearly identifiable on ankle radiographs.",
+                source: "(Image showing an AP radiograph of the ankle with the lateral malleolus of the fibula indicated). (Leg and Foot, Slide 5)"
+            },
+            {
+                learningObjective: "LO 9 (Leg and Foot): Identify anatomical structures associated with the anterior & lateral leg and dorsum of the foot on X-Rays, MRI, and CT scans.",
+                question: "An MRI is performed on a patient with a calcaneal tendon rupture. On the sagittal view, a clear disruption is seen in the large tendon that inserts on the posterior aspect of the calcaneus. Which tendon is ruptured?",
+                options: { A: "Tibialis posterior tendon", B: "Peroneus longus tendon", C: "Calcaneal tendon", D: "Plantaris tendon" },
+                correctAnswer: "C",
+                rationale: "The calcaneal (Achilles) tendon is the large, powerful tendon of the gastrocnemius and soleus muscles that inserts onto the calcaneal tuberosity. A rupture is clearly visible on an MRI as a discontinuity in the tendon fibers, often with associated fluid and inflammation.",
+                source: "(Image of a sagittal MRI of the ankle circled to show a clear disruption of the Achilles tendon). (Leg and Foot, Slide 24)"
+            },
+            {
+                learningObjective: "LO 9 (Leg and Foot): Identify anatomical structures associated with the anterior & lateral leg and dorsum of the foot on X-Rays, MRI, and CT scans.",
+                question: "A CT scan of the ankle is ordered to evaluate a complex fracture. The scan provides a detailed cross-sectional view of the bones. The scan shows the two tarsal bones that form the subtalar joint, which is responsible for most of the foot's inversion and eversion. Which two bones form this joint?",
+                options: { A: "Talus and navicular", B: "Calcaneus and cuboid", C: "Talus and calcaneus", D: "Tibia and talus" },
+                correctAnswer: "C",
+                rationale: "The subtalar joint, also known as the talocalcaneal joint, is formed by the articulation between the inferior surface of the talus and the superior surface of the calcaneus. This joint is crucial for inversion and eversion of the foot.",
+                source: "\"Subtalar Joint (talocalcaneal joint) ... Articulation: inferior surface of talus; superior surface of calcaneus\" (Lower Extremity Joints, Page 7)"
+            },
+            // Lower Extremity Joints
+            {
+                learningObjective: "LO 1 (Lower Extremity Joints): Identify and describe the distinguishing features of the hip joint, its movements, associated ligaments, and the soft tissues surrounding the joint that contribute to the joint’s stability and mobility.",
+                question: "A 68-year-old woman with osteoporosis falls and sustains a fracture of the femoral neck. The orthopedic surgeon is concerned about the potential for avascular necrosis of the femoral head due to disruption of its primary blood supply. Which artery is the most significant contributor to the blood supply of the femoral head in adults?",
+                options: { A: "Artery of the ligament of the head of the femur", B: "Obturator artery", C: "Medial circumflex femoral artery", D: "Superior gluteal artery" },
+                correctAnswer: "C",
+                rationale: "The majority of the blood supply to the femoral head in adults is provided by the medial and lateral circumflex femoral arteries via retinacular arteries. The medial circumflex femoral artery is the most significant contributor. Fractures of the femoral neck can disrupt this supply, leading to avascular necrosis.",
+                source: "\"Blood supply: a. Medial and lateral circumflex femoral arteries provide the majority of blood supply (medial circumflex femoral a. is the most significant contributor) via retinacular arteries\" (Lower Extremity Joints, Page 2)"
+            },
+            {
+                learningObjective: "LO 1 (Lower Extremity Joints): Identify and describe the distinguishing features of the hip joint, its movements, associated ligaments, and the soft tissues surrounding the joint that contribute to the joint’s stability and mobility.",
+                question: "During a physical examination, a clinician tests the stability of a patient's hip joint by passively extending the thigh. This movement is primarily limited by the tension developed in the strongest ligament of the body. Which ligament is being tested?",
+                options: { A: "Ischiofemoral ligament", B: "Pubofemoral ligament", C: "Iliofemoral ligament", D: "Transverse acetabular ligament" },
+                correctAnswer: "C",
+                rationale: "The iliofemoral ligament, also known as the \"Y ligament of Bigelow,\" is the strongest ligament in the body. It is located anteriorly and superiorly and functions to strengthen the joint and prevent hyperextension of the hip.",
+                source: "\"Iliofemoral ligament: “Y ligament of Bigelow\"; strengthens joint anteriorly and superiorly; strongest ligament in the body\" (Lower Extremity Joints, Page 2)"
+            },
+            {
+                learningObjective: "LO 1 (Lower Extremity Joints): Identify and describe the distinguishing features of the hip joint, its movements, associated ligaments, and the soft tissues surrounding the joint that contribute to the joint’s stability and mobility.",
+                question: "A 25-year-old gymnast is being evaluated for hip pain. An MRI reveals a tear of the fibrocartilaginous structure that deepens the \"socket\" for the head of the femur, contributing to the joint's stability. Which structure is injured?",
+                options: { A: "Joint capsule", B: "Ligament of the head of the femur", C: "Acetabular labrum", D: "Transverse acetabular ligament" },
+                correctAnswer: "C",
+                rationale: "The acetabular labrum is a fibrocartilaginous rim attached to the margin of the acetabulum. Its function is to deepen the acetabular socket, thereby increasing the stability of the hip joint by containing the femoral head.",
+                source: "\"Acetabular rim gives rise to the acetabular labrum, a fibrocartilaginous structure that extends from the bony acetabular rim to deepen the ‘socket’ for the head of the femur.\" (Lower Extremity Joints, Page 2)"
+            },
+            {
+                learningObjective: "LO 2 (Lower Extremity Joints): Identify and describe the knee joint (its articulations, ligaments, and menisci), its movements, and clinical significance. Discuss common mechanisms of injury for these structures and how the integrity of knee ligaments can be assessed clinically.",
+                question: "A 22-year-old football player is tackled from the lateral side with his foot planted, forcing his knee medially. He experiences immediate pain, swelling, and instability. On physical exam, there is excessive anterior translation of the tibia on the femur, and significant laxity when a valgus stress is applied. An MRI confirms tears of the anterior cruciate ligament and tibial collateral ligament. Which other structure is most frequently injured in this \"Unhappy Triad\" mechanism?",
+                options: { A: "Medial meniscus", B: "Lateral meniscus", C: "Posterior cruciate ligament", D: "Fibular collateral ligament" },
+                correctAnswer: "B",
+                rationale: "The \"Unhappy Triad\" refers to an injury involving the ACL, TCL (MCL), and a meniscus, typically from a lateral blow to the knee. While classically described as involving the medial meniscus, subsequent studies have shown that the lateral meniscus is more frequently torn in this injury pattern.",
+                source: "\"Clinical Note: In the “Unhappy Triad”... Classically, this was described as leading to a tearing of the medial meniscus as well... However, subsequent studies have indicated that damage to the medial meniscus in this mechanism is somewhat rare, and the lateral meniscus is more frequently torn\" (Lower Extremity Joints, Page 4)"
+            },
+            {
+                learningObjective: "LO 2 (Lower Extremity Joints): Identify and describe the knee joint (its articulations, ligaments, and menisci), its movements, and clinical significance. Discuss common mechanisms of injury for these structures and how the integrity of knee ligaments can be assessed clinically.",
+                question: "A 30-year-old man is involved in a motor vehicle accident where his flexed knee strikes the dashboard. He presents with knee pain and posterior instability. On physical examination, the physician performs a posterior drawer test, which reveals excessive posterior translation of the tibia relative to the femur. Which ligament is most likely injured?",
+                options: { A: "Anterior cruciate ligament", B: "Posterior cruciate ligament", C: "Tibial collateral ligament", D: "Fibular collateral ligament" },
+                correctAnswer: "B",
+                rationale: "The posterior cruciate ligament (PCL) prevents excessive posterior translation of the tibia on the femur. The classic mechanism of injury is a 'dashboard' type event, where a force strikes the anterior tibia while the knee is flexed, driving it posteriorly.",
+                source: "\"Clinical Note: PCL injury: common mechanism of injury involves ‘dashboard’ type event; an object strikes the anterior aspect of the tibia when the knee is in a flexed position, forcing the tibia to translate posteriorly relative to femur.\" (Lower Extremity Joints, Page 4)"
+            },
+            {
+                learningObjective: "LO 2 (Lower Extremity Joints): Identify and describe the knee joint (its articulations, ligaments, and menisci), its movements, and clinical significance. Discuss common mechanisms of injury for these structures and how the integrity of knee ligaments can be assessed clinically.",
+                question: "A patient presents with knee instability. To assess the integrity of the anterior cruciate ligament, the physician places the patient in a supine position, flexes the knee to approximately 30 degrees, and gently pulls the tibia forward. This maneuver, which is considered the gold standard for ACL testing, is known as what?",
+                options: { A: "Valgus stress test", B: "Varus stress test", C: "Anterior drawer test", D: "Lachman test" },
+                correctAnswer: "D",
+                rationale: "The Lachman test is a physical examination maneuver used to assess the integrity of the ACL. It is performed with the knee in about 30 degrees of flexion and is considered more sensitive than the anterior drawer test because it better isolates the function of the ACL.",
+                source: "\"Lachman test: supine patient flexes knee ~30° and examiner draws tibia forward; considered gold standard for ACL testing (ACL function is better isolated with this test)\" (Lower Extremity Joints, Page 4)"
+            },
+            {
+                learningObjective: "LO 3 (Lower Extremity Joints): Identify and describe the ankle joint including its articulations, associated ligaments, and movements. Discuss common mechanisms of injury for these structures.",
+                question: "A 25-year-old basketball player lands awkwardly after a jump, forcefully inverting her foot. She experiences immediate pain and swelling on the lateral aspect of her ankle. She is unable to bear weight. Given that inversion sprains are the most common type of ankle injury, which ligament is most vulnerable and most likely to be torn?",
+                options: { A: "Anterior talofibular ligament", B: "Calcaneofibular ligament", C: "Posterior talofibular ligament", D: "Deltoid ligament" },
+                correctAnswer: "A",
+                rationale: "The lateral collateral ligament complex is weaker than the medial (deltoid) ligament and resists inversion. The anterior talofibular ligament is the weakest of the three lateral ligaments and is the most commonly injured ligament in the body, typically during an inversion ankle sprain.",
+                source: "\"Clinical Note: The anterior talofibular ligament is the most vulnerable and commonly torn/damaged during inversion ankle sprains\" (Lower Extremity Joints, Page 6)"
+            },
+            {
+                learningObjective: "LO 3 (Lower Extremity Joints): Identify and describe the ankle joint including its articulations, associated ligaments, and movements. Discuss common mechanisms of injury for these structures.",
+                question: "A patient is being examined after an ankle injury. The physician notes that the ankle is most stable when the foot is in dorsiflexion and least stable during plantarflexion. What is the anatomical reason for this difference in stability?",
+                options: { A: "The collateral ligaments are tightest in plantarflexion.", B: "The trochlea of the talus is wider anteriorly.", C: "The fibular malleolus is shorter than the tibial malleolus.", D: "The joint capsule is thickest posteriorly." },
+                correctAnswer: "B",
+                rationale: "The talocrural (ankle) joint's stability is highly dependent on bony congruency. During dorsiflexion, the wider anterior portion of the trochlea of the talus fits snugly into the mortise formed by the tibia and fibula, making the joint very stable. In plantarflexion, the narrower posterior part of the trochlea is in the mortise, allowing for more \"wobble\" and less stability.",
+                source: "\"Congruency is highest during dorsiflexion of foot... In dorsiflexion the talus is the widest, resulting in the anterior part of trochlea being wedged between the malleoli\" (Lower Extremity Joints, Page 6)"
+            },
+            {
+                learningObjective: "LO 3 (Lower Extremity Joints): Identify and describe the ankle joint including its articulations, associated ligaments, and movements. Discuss common mechanisms of injury for these structures.",
+                question: "A rugby player sustains a severe eversion injury to his ankle. An X-ray reveals a fracture of the medial malleolus. The physician is concerned about the stability of the ankle joint due to the likely rupture of the strong ligamentous complex that resists eversion. Which ligament has most likely been damaged?",
+                options: { A: "Anterior talofibular ligament", B: "Calcaneofibular ligament", C: "Spring ligament", D: "Medial collateral (deltoid) ligament" },
+                correctAnswer: "D",
+                rationale: "The medial collateral ligament, also known as the deltoid ligament, is a very thick and strong ligament complex that stabilizes the ankle during eversion. A forceful eversion injury can cause the deltoid ligament to tear or, because of its strength, to cause an avulsion fracture of the medial malleolus.",
+                source: "\"Medial collateral ligament (deltoid ligament): thick and strong; stabilizes ankle during eversion\" (Lower Extremity Joints, Page 6)"
+            },
+            {
+                learningObjective: "LO 4 (Lower Extremity Joints): Identify the bony architecture and primary ligaments that support the arches of the foot.",
+                question: "A 50-year-old woman complains of foot pain and the recent development of \"flat feet.\" Her physician explains that the head of the talus has dropped, flattening the medial longitudinal arch. This condition, known as pes planus, is often caused by damage to the primary ligamentous support that holds up the talar head. Which ligament is primarily responsible for this function?",
+                options: { A: "Long plantar ligament", B: "Short plantar ligament", C: "Plantar calcaneonavicular (spring) ligament", D: "Deltoid ligament" },
+                correctAnswer: "C",
+                rationale: "The plantar calcaneonavicular or \"spring\" ligament is a key structure that supports the head of the talus. If this ligament is stretched or damaged, the head of the talus can displace inferiorly, leading to the collapse of the medial longitudinal arch and resulting in pes planus (flat foot).",
+                source: "\"Clinical Note: Pes Planus (flat foot): if the spring ligament is damaged, the head of the talus may drop between the calcaneus and the navicular, abnormally flattening of the longitudinal arch of the foot.\" (Lower Extremity Joints, Page 8)"
+            },
+            {
+                learningObjective: "LO 4 (Lower Extremity Joints): Identify the bony architecture and primary ligaments that support the arches of the foot.",
+                question: "A podiatrist is explaining the structure of the foot arches to a medical student. The student is asked to identify the keystone of the medial longitudinal arch, the bone that is at the apex of the arch and is crucial for its integrity. Which bone serves as the keystone for the medial longitudinal arch?",
+                options: { A: "Calcaneus", B: "Navicular", C: "Talar head", D: "Medial cuneiform" },
+                correctAnswer: "C",
+                rationale: "The medial longitudinal arch is composed of several bones. The head of the talus is situated at the summit of this arch, acting as the keystone that distributes weight anteriorly and posteriorly.",
+                source: "\"The medial longitudinal arch is composed of the calcaneus, talus, navicular, three cuneiforms, and three metatarsals. The talar head acts as the keystone for the medial longitudinal arch.\" (Lower Extremity Joints, Page 7)"
+            },
+            {
+                learningObjective: "LO 4 (Lower Extremity Joints): Identify the bony architecture and primary ligaments that support the arches of the foot.",
+                question: "The transverse arch of the foot is maintained by the shape of the tarsal and metatarsal bones as well as by dynamic support from tendons that cross the sole of the foot. The tendons of which two muscles act like a \"stirrup\" to support this arch?",
+                options: { A: "Tibialis anterior and fibularis brevis", B: "Fibularis longus and tibialis posterior", C: "Flexor hallucis longus and flexor digitorum longus", D: "Extensor hallucis longus and extensor digitorum longus" },
+                correctAnswer: "B",
+                rationale: "The transverse arch is supported by the interlocking shapes of the cuboid and cuneiforms. Dynamically, the tendons of the fibularis longus (crossing laterally to medially) and the tibialis posterior (inserting medially) form a sling or stirrup under the midfoot that actively supports and maintains the curvature of the transverse arch.",
+                source: "\"The transverse arch of the foot is formed by the cuboid, cuneiforms, and bases of the metatarsals. The tendons of fibularis longus and tibialis posterior act like a stirrup helping to maintain the transverse arch curvature.\" (Lower Extremity Joints, Page 7)"
+            },
+            {
+                learningObjective: "LO 5 (Lower Extremity Joints): Identify the nerves that convey joint pain and proprioception to the hip, knee, and ankle joints following Hilton’s Law.",
+                question: "A patient with osteoarthritis of the hip complains of pain that radiates to the medial aspect of their knee. This referred pain pattern is possible because a nerve that supplies the adductor muscles of the thigh also sends an articular branch to both the hip and knee joints. Which nerve is responsible for this dual innervation?",
+                options: { A: "Femoral nerve", B: "Sciatic nerve", C: "Obturator nerve", D: "Superior gluteal nerve" },
+                correctAnswer: "C",
+                rationale: "Hilton's law states that a nerve that supplies a muscle acting on a joint also supplies the joint itself and the skin over it. The obturator nerve innervates the adductor muscles (which cross the hip) and also sends articular branches to both the hip and knee joints, providing a pathway for pain to be referred from the hip to the knee.",
+                source: "\"Innervation: by Hilton's Law, hip joint is innervated by ... b. Obturator nerve (adductors)\" and \"Innervation: Hilton's Law: femoral nerve and sciatic nerve; also articular branches from obturator nerve and saphenous nerve (due to proximity)\" (Lower Extremity Joints, Pages 2 & 5)"
+            },
+            {
+                learningObjective: "LO 5 (Lower Extremity Joints): Identify the nerves that convey joint pain and proprioception to the hip, knee, and ankle joints following Hilton’s Law.",
+                question: "A patient undergoes a procedure near the knee joint. The surgeon is careful to identify and preserve the nerves supplying the joint to maintain proprioception. According to Hilton's Law, which two major nerves provide the primary innervation to the knee joint?",
+                options: { A: "Femoral nerve and sciatic nerve", B: "Obturator nerve and saphenous nerve", C: "Superior and inferior gluteal nerves", D: "Common fibular and tibial nerves" },
+                correctAnswer: "A",
+                rationale: "Hilton's Law dictates that the nerves supplying the muscles that cross a joint also innervate the joint. The major muscles crossing the knee are the quadriceps (flexors of hip, extensors of knee, innervated by the femoral nerve) and the hamstrings (extensors of hip, flexors of knee, innervated by the sciatic nerve). Therefore, the femoral and sciatic nerves provide the main innervation to the knee joint.",
+                source: "\"Innervation: Hilton's Law: femoral nerve and sciatic nerve; also articular branches from obturator nerve and saphenous nerve (due to proximity)\" (Lower Extremity Joints, Page 5)"
+            },
+            {
+                learningObjective: "LO 5 (Lower Extremity Joints): Identify the nerves that convey joint pain and proprioception to the hip, knee, and ankle joints following Hilton’s Law.",
+                question: "A patient has a lesion affecting the muscles that flex the hip. According to Hilton's Law, which nerve would be expected to provide sensory innervation to the anterior aspect of the hip joint capsule?",
+                options: { A: "Obturator nerve", B: "Sciatic nerve", C: "Femoral nerve", D: "Superior gluteal nerve" },
+                correctAnswer: "C",
+                rationale: "The femoral nerve innervates the primary flexors of the hip (e.g., iliopsoas, rectus femoris). Following Hilton's Law, this nerve also provides articular branches that supply the anterior portion of the hip joint.",
+                source: "\"Innervation: by Hilton's Law, hip joint is innervated by a. Femoral nerve (flexors)\" (Lower Extremity Joints, Page 2)"
+            },
+            {
+                learningObjective: "LO 6 (Lower Extremity Joints): Identify the structure(s) that may be at risk during typical dislocations of the lower extremity joints discussed, and discuss the symptoms a patient with these injuries would experience.",
+                question: "A 24-year-old man is involved in a head-on car collision. He was in the front passenger seat with his hip and knee flexed. The force of the impact drove his femur posteriorly, causing a posterior dislocation of the hip. The patient's affected limb appears shorter and medially rotated. Which major nerve is most at risk for being stretched or compressed in this type of injury?",
+                options: { A: "Femoral nerve", B: "Obturator nerve", C: "Sciatic nerve", D: "Superior gluteal nerve" },
+                correctAnswer: "C",
+                rationale: "The sciatic nerve passes just posterior to the hip joint as it exits the greater sciatic foramen. In a posterior hip dislocation, the femoral head is forced backward out of the acetabulum, putting it in close proximity to the sciatic nerve and placing the nerve at high risk for compression or stretch injury.",
+                source: "\"Because of the close relationship of the sciatic nerve to the hip joint it may become stretched or compressed during dislocation of the hip.\" (Lower Extremity Joints, Page 3)"
+            },
+            {
+                learningObjective: "LO 6 (Lower Extremity Joints): Identify the structure(s) that may be at risk during typical dislocations of the lower extremity joints discussed, and discuss the symptoms a patient with these injuries would experience.",
+                question: "A patient sustains a posterior dislocation of the hip. If the sciatic nerve is injured, the patient would experience weakness in the posterior thigh muscles and all muscles below the knee. In addition to this motor deficit, the patient would likely experience sensory loss over which area?",
+                options: { A: "The anterior thigh", B: "The medial aspect of the leg", C: "The sole of the foot", D: "The medial aspect of the thigh" },
+                correctAnswer: "C",
+                rationale: "Injury to the sciatic nerve affects its terminal branches, including the tibial nerve. The tibial nerve provides sensory innervation to the sole of the foot. Therefore, a complete sciatic nerve lesion would result in sensory loss on the sole of the foot.",
+                source: "\"Clinical Note: Tibial nerve injuries ... Severing the tibial nerve leads to paralysis of the flexor muscles in the leg and intrinsic muscles in the sole of the foot. ... Loss of sensation also occurs on the sole of the foot.\" (Leg and Foot_Handout, Page 11)"
+            },
+            {
+                learningObjective: "LO 6 (Lower Extremity Joints): Identify the structure(s) that may be at risk during typical dislocations of the lower extremity joints discussed, and discuss the symptoms a patient with these injuries would experience.",
+                question: "A football player sustains a high-energy knee dislocation. The orthopedic surgeon is immediately concerned about a limb-threatening vascular injury. Which artery is most at risk for being torn or occluded in a knee dislocation due to its fixed position posterior to the joint?",
+                options: { A: "Descending genicular artery", B: "Anterior tibial artery", C: "Popliteal artery", D: "Deep femoral artery" },
+                correctAnswer: "C",
+                rationale: "The popliteal artery passes directly behind the knee joint capsule in the popliteal fossa. It is relatively tethered at the adductor hiatus proximally and the tendinous arch of the soleus distally, making it susceptible to stretch, tearing, or thrombosis during a knee dislocation. This is a surgical emergency.",
+                source: "\"The posterior thigh receives blood from the inferior gluteal, medial circumflex femoral, perforating, and popliteal arteries.\" (The context is established on page 4, and the risk is a core clinical concept related to the anatomy described). (Lower Extremity Joints_Handout, Page 4)"
+            },
+            {
+                learningObjective: "LO 7 (Lower Extremity Joints): Identify and discuss the key arteries that feed the arterial anastomoses around the hip and knee joints. Describe how a fracture or dislocation could affect blood supply.",
+                question: "An elderly patient with severe peripheral arterial disease has a significant blockage of the femoral artery just distal to the inguinal ligament. However, they still have a palpable pulse in the popliteal artery. This collateral circulation is made possible by an anastomosis around the hip joint. Which arteries are key contributors to this collateral pathway?",
+                options: { A: "Superior and inferior gluteal arteries", B: "Obturator and pudendal arteries", C: "Medial and lateral circumflex femoral arteries", D: "Ascending and descending genicular arteries" },
+                correctAnswer: "C",
+                rationale: "The medial and lateral circumflex femoral arteries, typically branches of the deep femoral artery, form a crucial anastomosis around the hip and femoral neck. They can connect with branches from the gluteal and obturator arteries, providing a potential bypass route if the femoral artery is occluded proximally.",
+                source: "\"Blood supply: a. Medial and lateral circumflex femoral arteries provide the majority of blood supply\" (Lower Extremity Joints, Page 2)"
+            },
+            {
+                learningObjective: "LO 7 (Lower Extremity Joints): Identify and discuss the key arteries that feed the arterial anastomoses around the hip and knee joints. Describe how a fracture or dislocation could affect blood supply.",
+                question: "A patient undergoes surgery that requires ligation of the popliteal artery. Despite the ligation, the lower leg remains viable due to collateral circulation around the knee. Which set of arteries forms the primary arterial anastomosis around the knee joint?",
+                options: { A: "Circumflex femoral arteries", B: "Perforating arteries", C: "Genicular arteries", D: "Sural arteries" },
+                correctAnswer: "C",
+                rationale: "The genicular anastomosis is a network of vessels around the knee that provides collateral circulation. It is primarily formed by the superior and inferior medial and lateral genicular arteries, which are branches of the popliteal artery, along with contributions from other nearby arteries.",
+                source: "\"Blood supply: genicular arterial anastomoses formed by four branches of the popliteal artery: superior & inferior medial genicular arteries, superior & inferior lateral genicular arteries, and middle genicular artery.\" (Lower Extremity Joints, Page 5)"
+            },
+            {
+                learningObjective: "LO 7 (Lower Extremity Joints): Identify and discuss the key arteries that feed the arterial anastomoses around the hip and knee joints. Describe how a fracture or dislocation could affect blood supply.",
+                question: "An 80-year-old woman sustains a displaced fracture of the femoral neck. She is taken to surgery for a hip replacement due to the high risk of avascular necrosis of the femoral head. Disruption of which vessels by the fracture is the primary reason for this complication?",
+                options: { A: "Artery of the ligament of the head of the femur", B: "Obturator artery", C: "Retinacular arteries", D: "Inferior gluteal artery" },
+                correctAnswer: "C",
+                rationale: "The retinacular arteries, which are branches of the medial and lateral circumflex femoral arteries, ascend along the femoral neck within the joint capsule to supply the majority of the femoral head. A femoral neck fracture can easily tear these delicate vessels, cutting off the primary blood supply and leading to avascular necrosis.",
+                source: "\"Clinical Note: Fractures of the neck of the femur can disrupt blood supply from the circumflex arteries resulting in the artery to the ligament of the femoral head being the only remaining blood supply... leading to avascular necrosis of the femoral head\" (Lower Extremity Joints, Page 2)"
+            }
+        ];
+
+        const quizContainer = document.getElementById('quiz-container');
+        const themeToggleButton = document.getElementById('theme-toggle-button');
+        const bodyElement = document.body;
+
+        function applyTheme(theme) {
+            if (theme === 'light') {
+                bodyElement.classList.add('light-theme');
+                themeToggleButton.textContent = 'Switch to Dark Mode';
+            } else {
+                bodyElement.classList.remove('light-theme');
+                themeToggleButton.textContent = 'Switch to Light Mode';
+            }
+            localStorage.setItem('quizTheme', theme);
+        }
+
+        function loadQuiz() {
+            quizData.forEach((qData, index) => {
+                const questionBlock = document.createElement('div');
+                questionBlock.classList.add('question-block');
+                questionBlock.id = `q${index}`;
+
+                const loText = document.createElement('div');
+                loText.classList.add('learning-objective');
+                loText.id = `lo-${index}`;
+                // Use the short version if available, otherwise the standard one
+                loText.textContent = qData.learningObjectiveShort || qData.learningObjective;
+                questionBlock.appendChild(loText);
+
+                const questionText = document.createElement('p');
+                questionText.classList.add('question-text');
+                questionText.innerHTML = `${index + 1}. ${qData.question}`;
+                questionBlock.appendChild(questionText);
+
+                const optionsDiv = document.createElement('div');
+                optionsDiv.classList.add('options');
+
+                for (const optionKey in qData.options) {
+                    const optionId = `q${index}_${optionKey}`;
+                    const label = document.createElement('label');
+                    label.htmlFor = optionId;
+
+                    const radioInput = document.createElement('input');
+                    radioInput.type = 'radio';
+                    radioInput.name = `q${index}`;
+                    radioInput.value = optionKey;
+                    radioInput.id = optionId;
+
+                    const labelText = document.createElement('span');
+                    labelText.textContent = ` ${optionKey}. ${qData.options[optionKey]}`;
+
+                    label.appendChild(radioInput);
+                    label.appendChild(labelText);
+                    optionsDiv.appendChild(label);
+                }
+                questionBlock.appendChild(optionsDiv);
+
+                const buttonContainer = document.createElement('div');
+                buttonContainer.classList.add('button-container');
+
+                const checkButton = document.createElement('button');
+                checkButton.textContent = 'Check Answer';
+                checkButton.classList.add('check-button');
+                checkButton.onclick = () => checkAnswer(index);
+                buttonContainer.appendChild(checkButton);
+
+                questionBlock.appendChild(buttonContainer);
+
+                const feedbackDiv = document.createElement('div');
+                feedbackDiv.classList.add('feedback');
+                questionBlock.appendChild(feedbackDiv);
+
+                quizContainer.appendChild(questionBlock);
+            });
+        }
+
+        function checkAnswer(questionIndex) {
+            const questionBlockElement = document.getElementById(`q${questionIndex}`);
+            const selectedRadioButton = questionBlockElement.querySelector('input[type="radio"]:checked');
+
+            if (!selectedRadioButton) {
+                alert("Please select an answer first.");
+                return;
+            }
+
+            const selectedOptionKey = selectedRadioButton.value;
+            const qData = quizData[questionIndex];
+            const feedbackDiv = questionBlockElement.querySelector('.feedback');
+            const loElement = document.getElementById(`lo-${questionIndex}`);
+
+            // Update the learning objective text to the full version, if it exists
+            if (qData.learningObjectiveFull) {
+                loElement.textContent = qData.learningObjectiveFull;
+            }
+
+            const correct = selectedOptionKey === qData.correctAnswer;
+
+            let feedbackHTML = '';
+            if (correct) {
+                feedbackHTML = `<span class="feedback-status">Correct!</span>`;
+                feedbackDiv.className = 'feedback correct';
+            } else {
+                feedbackHTML = `<span class="feedback-status">Incorrect. The correct answer is ${qData.correctAnswer}.</span>`;
+                feedbackDiv.className = 'feedback incorrect';
+            }
+
+            feedbackHTML += `<div class="feedback-rationale"><strong>Rationale:</strong> ${qData.rationale}</div>`;
+            feedbackHTML += `<div class="feedback-source"><strong>Source:</strong> ${qData.source}</div>`;
+
+            feedbackDiv.innerHTML = feedbackHTML;
+        }
+
+        themeToggleButton.addEventListener('click', () => {
+            if (bodyElement.classList.contains('light-theme')) {
+                applyTheme('dark');
+            } else {
+                applyTheme('light');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('quizTheme') || 'dark';
+            applyTheme(savedTheme);
+            loadQuiz();
+        });
+    </script>
+</body>
+</html>
